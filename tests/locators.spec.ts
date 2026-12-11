@@ -34,8 +34,8 @@ test('pick one product by its link name', async ({ page }) => {
   await page.getByRole('button', { name: 'Login' }).click();
 
 await page.locator('[data-test="item-0-title-link"]').click();
-  await expect(page.getByRole('button', { name: 'Add to cart' })).toBeVisible();
-  await expect(page.getByText('Sauce Labs Bike Light')).toBeVisible();
+ await expect(page.locator('[data-test="inventory-item-name"]')).toHaveText('Sauce Labs Bike Light');
+await expect(page.getByRole('button', { name: 'Add to cart' })).toHaveCount(1);
 });
 
 test('first, last and nth on the product list', async ({ page }) => {
