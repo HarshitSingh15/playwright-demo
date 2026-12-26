@@ -172,3 +172,57 @@ test('type inside an iframe', async ({ page }) => {
 
   await expect(editor).toHaveText('Hello from Playwright');
 });
+
+test('common assertions on login page', async ({ page }) => {
+  await page.goto('https://www.saucedemo.com/');
+
+  const username = page.getByPlaceholder('Username');
+  const loginButton = page.getByRole('button', { name: 'Login' });
+  const error = page.locator('[data-test="error"]');
+
+  await expect(loginButton).toBeVisible();
+  await expect(loginButton).toBeEnabled();
+  await expect(username).toBeEmpty();
+  await expect(error).not.toBeVisible();
+
+  await username.fill('standard_user');
+  await expect(username).toHaveValue('standard_user');
+
+  await loginButton.click();
+  await expect(error).toContainText('Password is required');
+});
+
+test('soft assertions and timeout', async ({ page }) => {
+  await page.goto('https://www.saucedemo.com/');
+  await page.getByPlaceholder('Username').fill('standard_user');
+  await page.getByPlaceholder('Password').fill('secret_sauce');
+  await page.getByRole('button', { name: 'Login' }).click();
+
+  await expect.soft(page.locator('[data-test="title"]')).toHaveText('Products');
+  await expect.soft(page.locator('[data-test="inventory-item"]')).toHaveCount(6);
+  await expect.soft(page.locator('[data-test="shopping-cart-badge"]')).not.toBeVisible();
+
+  await expect(page.locator('[data-test="inventory-list"]')).toBeVisible({ timeout: 10000 });
+});
+
+test('wait for a network response', async ({ page }) => {
+  await page.goto('https://the-internet.herokuapp.com/dynamic_loading/1', { waitUntil: 'domcontentloaded' });
+
+  await page.getByRole('button', { name: 'Start' }).click();
+
+  await expect(page.locator('#finish')).toHaveText('Hello World!', { timeout: 10000 });
+});
+
+test('listen for a response with a click', async ({ page }) => {
+  await page.goto('https://www.saucedemo.com/');
+  await page.getByPlaceholder('Username').fill('standard_user');
+  await page.getByPlaceholder('Password').fill('secret_sauce');
+
+  const [response] = await Promise.all([
+    page.waitForResponse(res => res.url().includes('saucedemo.com') && res.request().method() === 'GET'),
+    page.getByRole('button', { name: 'Login' }).click(),
+  ]);
+
+  console.log(response.status(), response.url());
+  await expect(page).toHaveURL(/inventory/);
+});
