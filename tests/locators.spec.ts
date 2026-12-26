@@ -101,3 +101,64 @@ test('find a table row by its content', async ({ page }) => {
 
   await expect(page).toHaveURL(/#edit/);
 });
+
+test('checkboxes and dropdown', async ({ page }) => {
+  await page.goto('https://the-internet.herokuapp.com/checkboxes');
+
+  const boxes = page.getByRole('checkbox');
+  await boxes.first().check();
+  await expect(boxes.first()).toBeChecked();
+  await boxes.last().uncheck();
+  await expect(boxes.last()).not.toBeChecked();
+
+  await page.goto('https://the-internet.herokuapp.com/dropdown');
+  await page.locator('#dropdown').selectOption('2');
+  await expect(page.locator('#dropdown')).toHaveValue('2');
+});
+
+test('dialog and new tab', async ({ page }) => {
+  await page.goto('https://the-internet.herokuapp.com/javascript_alerts');
+
+  page.once('dialog', async dialog => {
+    expect(dialog.message()).toContain('I am a JS Confirm');
+    await dialog.accept();
+  });
+  await page.getByRole('button', { name: 'Click for JS Confirm' }).click();
+  await expect(page.locator('#result')).toHaveText('You clicked: Ok');
+
+  await page.goto('https://the-internet.herokuapp.com/windows');
+  const [newTab] = await Promise.all([
+    page.context().waitForEvent('page'),
+    page.getByRole('link', { name: 'Click Here' }).click(),
+  ]);
+  await expect(newTab.getByRole('heading')).toHaveText('New Window');
+});
+
+test('accept a popup', async ({ page }) => {
+  await page.goto('https://the-internet.herokuapp.com/javascript_alerts');
+
+  page.once('dialog', dialog => dialog.accept());
+
+  await page.getByRole('button', { name: 'Click for JS Confirm' }).click();
+
+  await expect(page.locator('#result')).toHaveText('You clicked: Ok');
+});
+test('open a new tab', async ({ page }) => {
+  await page.goto('https://the-internet.herokuapp.com/windows');
+
+  const [newTab] = await Promise.all([
+    page.context().waitForEvent('page'),
+    page.getByRole('link', { name: 'Click Here' }).click(),
+  ]);
+
+  await expect(newTab.getByRole('heading')).toHaveText('New Window');
+});
+
+test('hover to reveal text', async ({ page }) => {
+await page.goto('https://the-internet.herokuapp.com/hovers', { waitUntil: 'domcontentloaded' });
+  const firstUser = page.locator('.figure').first();
+
+  await firstUser.hover();
+
+  await expect(firstUser.getByText('name: user1')).toBeVisible();
+});
