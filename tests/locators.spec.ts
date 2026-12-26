@@ -162,3 +162,13 @@ await page.goto('https://the-internet.herokuapp.com/hovers', { waitUntil: 'domco
 
   await expect(firstUser.getByText('name: user1')).toBeVisible();
 });
+
+test('type inside an iframe', async ({ page }) => {
+  await page.goto('https://the-internet.herokuapp.com/iframe', { waitUntil: 'domcontentloaded' });
+
+  const editor = page.frameLocator('#mce_0_ifr').locator('#tinymce');
+
+  await editor.fill('Hello from Playwright');
+
+  await expect(editor).toHaveText('Hello from Playwright');
+});
