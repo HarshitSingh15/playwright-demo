@@ -44,21 +44,29 @@ export default defineConfig({
   /* Configure projects for major browsers */
   projects: [
     {
+      name: 'setup',
+      testMatch: /auth\.setup\.spec\.ts/,
+    },
+
+    {
       name: 'chromium',
       use: { ...devices['Desktop Chrome'] },
-            testIgnore: /api-basics\.spec\.ts/,
+                  testIgnore: /(api-basics|auth\.setup)\.spec\.ts/,
+                  dependencies: ['setup'],
     },
 
     {
       name: 'firefox',
       use: { ...devices['Desktop Firefox'] },
-            testIgnore: /api-basics\.spec\.ts/,
+                 testIgnore: /(api-basics|auth\.setup)\.spec\.ts/,
+                  dependencies: ['setup'],
     },
 
     {
       name: 'webkit',
       use: { ...devices['Desktop Safari'] },
-            testIgnore: /api-basics\.spec\.ts/,
+            testIgnore: /(api-basics|auth\.setup)\.spec\.ts/,
+                  dependencies: ['setup'],
     },
 
         {
