@@ -46,16 +46,25 @@ export default defineConfig({
     {
       name: 'chromium',
       use: { ...devices['Desktop Chrome'] },
+            testIgnore: /api-basics\.spec\.ts/,
     },
 
     {
       name: 'firefox',
       use: { ...devices['Desktop Firefox'] },
+            testIgnore: /api-basics\.spec\.ts/,
     },
 
     {
       name: 'webkit',
       use: { ...devices['Desktop Safari'] },
+            testIgnore: /api-basics\.spec\.ts/,
+    },
+
+        {
+      name: 'api',
+      testMatch: /api-basics\.spec\.ts/,
+      use: { baseURL: 'https://jsonplaceholder.typicode.com' },
     },
 
     /* Test against mobile viewports. */
